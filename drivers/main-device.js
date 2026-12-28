@@ -157,10 +157,24 @@ module.exports = class mainDevice extends Homey.Device {
         }
     }
 
+    async updateWarning() {
+        const { warningText } = this.homey.app;
+
+        // Runs on every poll: only touch the banner when the text changed.
+        if (warningText === undefined || warningText === this.shownWarning) return;
+
+        try {
+            await (warningText ? this.setWarning(warningText) : this.unsetWarning());
+            this.shownWarning = warningText;
+        } catch (error) {
+            this.homey.app.error(`[Device] ${this.getName()} - updateWarning - error`, error);
+        }
+    }
+
     async setCapabilityValues() {
         this.homey.app.log(`[Device] ${this.getName()} - setCapabilityValues`);
 
-        this.unsetWarning()
+        await this.updateWarning();
 
         try {
             if(!this.eufyRoboVac) {

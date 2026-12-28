@@ -43,7 +43,16 @@ class App extends Homey.App {
         this.appInitialized = false;
         this.eufyClean = null;
         this.initFlowActions();
+        this.fetchWarning();
         this.sendNotifications();
+    }
+
+    async fetchWarning() {
+        try {
+            this.warningText = (await fetchRemoteText('warning.txt')).trim();
+        } catch (error) {
+            this.error('fetchWarning', error);
+        }
     }
 
     async sendNotifications() {
