@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { EufyClean } = require('eufy-clean');
-const { decrypt, sleep } = require('./lib/helpers.js');
+const { decrypt, sleep, normalizeRemoteLines, fetchRemoteText } = require('./lib/helpers.js');
 
 class App extends Homey.App {
     trace() {
@@ -43,6 +43,36 @@ class App extends Homey.App {
         this.appInitialized = false;
         this.eufyClean = null;
         this.initFlowActions();
+        this.fetchWarning();
+        this.sendNotifications();
+    }
+
+    async fetchWarning() {
+        try {
+            this.warningText = (await fetchRemoteText('warning.txt')).trim();
+        } catch (error) {
+            this.error('fetchWarning', error);
+        }
+    }
+
+    async sendNotifications() {
+        try {
+            const lines = normalizeRemoteLines(await fetchRemoteText('notifications.txt'));
+            const sent = this.homey.settings.get('NOTIFICATIONS') || [];
+
+            for (const line of lines) {
+                const [id, ...messageParts] = line.split('|').map((part) => part.trim());
+                const excerpt = messageParts.join('|');
+
+                if (!id || !excerpt || sent.includes(id)) continue;
+
+                await this.homey.notifications.createNotification({ excerpt });
+                sent.push(id);
+                this.homey.settings.set('NOTIFICATIONS', sent);
+            }
+        } catch (error) {
+            this.error('sendNotifications', error);
+        }
     }
 
     // ---------------------------- GETTERS/SETTERS ----------------------------------
