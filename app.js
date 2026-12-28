@@ -2,8 +2,7 @@
 
 const Homey = require('homey');
 const { EufyClean } = require('eufy-clean');
-const { decrypt, sleep } = require('./lib/helpers.js');
-const deprecation = require('./lib/deprecation.js');
+const { decrypt, sleep, normalizeRemoteLines, fetchRemoteText } = require('./lib/helpers.js');
 
 class App extends Homey.App {
     trace() {
@@ -44,10 +43,36 @@ class App extends Homey.App {
         this.appInitialized = false;
         this.eufyClean = null;
         this.initFlowActions();
+        this.fetchWarning();
+        this.sendNotifications();
+    }
 
-        // Deprecated in favour of Anker Eufy — see lib/deprecation.js. Fire-and-forget: a Homey app
-        // must finish onInit promptly, and nothing downstream depends on the notice being delivered.
-        deprecation.notifyOnce(this).catch((error) => this.error(error));
+    async fetchWarning() {
+        try {
+            this.warningText = (await fetchRemoteText('warning.txt')).trim();
+        } catch (error) {
+            this.error('fetchWarning', error);
+        }
+    }
+
+    async sendNotifications() {
+        try {
+            const lines = normalizeRemoteLines(await fetchRemoteText('notifications.txt'));
+            const sent = this.homey.settings.get('NOTIFICATIONS') || [];
+
+            for (const line of lines) {
+                const [id, ...messageParts] = line.split('|').map((part) => part.trim());
+                const excerpt = messageParts.join('|');
+
+                if (!id || !excerpt || sent.includes(id)) continue;
+
+                await this.homey.notifications.createNotification({ excerpt });
+                sent.push(id);
+                this.homey.settings.set('NOTIFICATIONS', sent);
+            }
+        } catch (error) {
+            this.error('sendNotifications', error);
+        }
     }
 
     // ---------------------------- GETTERS/SETTERS ----------------------------------

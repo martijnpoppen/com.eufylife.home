@@ -1,0 +1,1 @@
+This app is deprecated. Move to Anker Eufy: https://homey.app/a/com.eufy/
