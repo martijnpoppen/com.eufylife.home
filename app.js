@@ -55,7 +55,7 @@ class App extends Homey.App {
 
             await this.homey.notifications.createNotification({
                 excerpt:
-                    '[Eufy Clean] The successor to this app, Anker Eufy, is now in open beta: robot vacuums, cameras, doorbells, locks and more in one app. Want to help test? You can run it next to this app, which keeps working. It is a beta, so expect bugs. How to join: https://community.homey.app/t/app-pro-eufy-security/44921'
+                    '[Eufy Clean] The successor to this app, Anker Eufy, is now in open beta: robot vacuums, cameras, doorbells, locks and more in one app. Want to help test? You can run it next to this app, which keeps working. It is a beta, so expect bugs. How to join: https://community.homey.app/t/app-pro-cloud-anker-eufy-beta/161899'
             });
         } catch (error) {
             this.error('notifyBeta', error);

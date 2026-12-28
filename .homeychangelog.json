@@ -261,6 +261,6 @@
     "en": "Fixed an issue where some Eufy accounts showed no devices in the app, causing connected vacuums to not appear."
   },
   "2.5.1": {
-    "en": "The successor to this app, Anker Eufy, is now in open beta. This app keeps working. How to join: https://community.homey.app/t/app-pro-eufy-security/44921"
+    "en": "The successor to this app, Anker Eufy, is now in open beta. This app keeps working. How to join: https://community.homey.app/t/app-pro-cloud-anker-eufy-beta/161899"
   }
 }
