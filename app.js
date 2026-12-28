@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { EufyClean } = require('eufy-clean');
-const { decrypt, sleep } = require('./lib/helpers.js');
+const { decrypt, sleep, normalizeRemoteLines, fetchRemoteText } = require('./lib/helpers.js');
 
 class App extends Homey.App {
     trace() {
@@ -43,22 +43,26 @@ class App extends Homey.App {
         this.appInitialized = false;
         this.eufyClean = null;
         this.initFlowActions();
-        this.notifyBeta();
+        this.sendNotifications();
     }
 
-    async notifyBeta() {
+    async sendNotifications() {
         try {
-            if (this.homey.settings.get('betaNotified')) return;
+            const lines = normalizeRemoteLines(await fetchRemoteText('notifications.txt'));
+            const sent = this.homey.settings.get('NOTIFICATIONS') || [];
 
-            // Set before sending: missing the notice once beats repeating it on every start.
-            this.homey.settings.set('betaNotified', true);
+            for (const line of lines) {
+                const [id, ...messageParts] = line.split('|').map((part) => part.trim());
+                const excerpt = messageParts.join('|');
 
-            await this.homey.notifications.createNotification({
-                excerpt:
-                    '[Eufy Clean] The successor to this app, Anker Eufy, is now in open beta: robot vacuums, cameras, doorbells, locks and more in one app. Want to help test? You can run it next to this app, which keeps working. It is a beta, so expect bugs. How to join: https://community.homey.app/t/app-pro-cloud-anker-eufy-beta/161899'
-            });
+                if (!id || !excerpt || sent.includes(id)) continue;
+
+                await this.homey.notifications.createNotification({ excerpt });
+                sent.push(id);
+                this.homey.settings.set('NOTIFICATIONS', sent);
+            }
         } catch (error) {
-            this.error('notifyBeta', error);
+            this.error('sendNotifications', error);
         }
     }
 
