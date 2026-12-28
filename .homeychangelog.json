@@ -262,5 +262,8 @@
   },
   "2.5.1": {
     "en": "The successor to this app, Anker Eufy, is now in open beta. This app keeps working. How to join: https://tinyurl.com/anker-eufy-homey"
+  },
+  "2.6.0": {
+    "en": "This app is deprecated. Its replacement, Anker Eufy, is in the Homey App Store and supports your robot vacuums alongside the rest of the eufy range — cameras, doorbells, HomeBases, locks, sensors, mowers and lights. Install it, add your devices there, rebuild your Flows, and remove this app when you are happy; both can run side by side while you move. This app keeps working but will not get new devices or features. https://homey.app/a/com.eufy/"
   }
 }

@@ -62,6 +62,7 @@ module.exports = {
             id: homey.manifest.id,
             name: 'Eufy Clean',
             version: homey.manifest.version,
+            deprecated: true,
             successor: SUCCESSOR_ID,
             devices: countDevices(homey)
         };
