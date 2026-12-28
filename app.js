@@ -43,6 +43,23 @@ class App extends Homey.App {
         this.appInitialized = false;
         this.eufyClean = null;
         this.initFlowActions();
+        this.notifyBeta();
+    }
+
+    async notifyBeta() {
+        try {
+            if (this.homey.settings.get('betaNotified')) return;
+
+            // Set before sending: missing the notice once beats repeating it on every start.
+            this.homey.settings.set('betaNotified', true);
+
+            await this.homey.notifications.createNotification({
+                excerpt:
+                    '[Eufy Clean] The successor to this app, Anker Eufy, is now in open beta: robot vacuums, cameras, doorbells, locks and more in one app. Want to help test? You can run it next to this app, which keeps working. It is a beta, so expect bugs. How to join: https://community.homey.app/t/app-pro-eufy-security/44921'
+            });
+        } catch (error) {
+            this.error('notifyBeta', error);
+        }
     }
 
     // ---------------------------- GETTERS/SETTERS ----------------------------------
